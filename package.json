@@ -24,6 +24,6 @@
   "devDependencies": {
     "@11ty/eleventy": "^3.1.5",
     "eslint": "^10.2.0",
-    "html-validate": "^10.12.1"
+    "html-validate": "^11.25.0"
   }
 }
