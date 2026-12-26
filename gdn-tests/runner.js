@@ -20,7 +20,7 @@
     var MARK = "STRING TRANSLATE BEGIN";
 
     /* Set to true once the rules from README.md are installed: their checks then fail instead of being blocked */
-    var RULES_INSTALLED = false;
+    var RULES_INSTALLED = true;
 
     var HTML_FILES = [
         { file: "html.html", title: "HTML: text, attributes, meta tags, variants" },
