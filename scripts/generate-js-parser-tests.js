@@ -19,6 +19,7 @@ var OUT_DIR = path.join(__dirname, "..", "js-parser-tests");
 var VOCABULARY = ["Home", "Dates", "Swaps", "DCS Test", "MD Upload", "Vue Attributes", "String Length",
                   "Hello world!", "Machine Translation", "No Ingest"];
 var TOKEN_CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+var SELECT = "\"sl_translate\":\"sl_all\",";      // without it the proxy parses a block but translates nothing
 var OPEN = "<sl:translate_json>";
 var CLOSE = "</sl:translate_json>";
 
@@ -56,7 +57,7 @@ function generator(seed) {
                 keys.push(key);
                 pairs.push(JSON.stringify(key) + ":" + JSON.stringify(g.pick(VOCABULARY)));
             }
-            return { json: "{" + pairs.join(",") + "}", keys: keys };
+            return { json: "{" + SELECT + pairs.join(",") + "}", keys: keys };
         }
     };
     return g;
@@ -87,12 +88,12 @@ function mixedBlock(g, i) {
     if (shape < 30) {
         var keys = [g.hex(16), g.hex(32)];
         var values = [g.pick(VOCABULARY), g.pick(VOCABULARY)];
-        return "t.lookup(" + label(i) + ", function (e) {/* " + OPEN + " */return{" + JSON.stringify(keys[0]) + ":"
+        return "t.lookup(" + label(i) + ", function (e) {/* " + OPEN + " */return{" + SELECT + JSON.stringify(keys[0]) + ":"
             + JSON.stringify(values[0]) + "," + JSON.stringify(keys[1]) + ":" + JSON.stringify(values[1]) + "}[e];\n/* "
             + CLOSE + " */}, " + JSON.stringify(keys.join(" ")) + ");\n";
     }
     if (shape < 55) {
-        return "t.json(" + label(i) + ", /* " + OPEN + " */{\"title\":" + JSON.stringify(g.pick(VOCABULARY))
+        return "t.json(" + label(i) + ", /* " + OPEN + " */{" + SELECT + "\"title\":" + JSON.stringify(g.pick(VOCABULARY))
             + ",\"items\":[" + JSON.stringify(g.pick(VOCABULARY)) + "," + JSON.stringify(g.pick(VOCABULARY))
             + "],\"n\":" + g.int(1000) + ",\"on\":" + (g.int(2) === 1) + ",\"none\":null}/* " + CLOSE + " "
             + g.token() + " */);\n";

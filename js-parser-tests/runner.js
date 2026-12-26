@@ -24,6 +24,9 @@
         { file: "12-json-split-mixed.js", title: "RPS-11071: Squarespace shape, empty and back-to-back blocks", chunked: true }
     ];
 
+    /* Has a published translation in the project, so it must come back translated. Other strings may have none yet. */
+    var PUBLISHED = "Swaps";
+
     function isLocalizedHost(origin) {
         return origin !== ORIGIN && !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
     }
@@ -85,6 +88,8 @@
                 res.problems.push(path + ": " + JSON.stringify(s) + " instead of a string");
             } else if (s !== o) {
                 res.translated++;
+            } else if (o === PUBLISHED && res.sameKeys.indexOf(path.slice(1)) === -1) {
+                res.problems.push(path + ": published string is not translated");
             }
         } else if (o === null || typeof o !== "object") {
             if (s !== o) {
@@ -112,7 +117,8 @@
     }
 
     function translatedNote(o, s) {
-        return s !== o ? ["PASS", "translated"] : ["WARN", "not translated"];
+        return s !== o ? ["PASS", "translated"] : o === PUBLISHED ? ["FAIL", "published string is not translated"]
+            : ["WARN", "not translated"];
     }
 
     function compareEntry(o, s) {
@@ -139,7 +145,7 @@
                 : mdSkeleton(s.value) !== mdSkeleton(o.value) ? ["WARN", "Markdown syntax changed"]
                 : translatedNote(o.value, s.value);
         } else if (o.kind === "json") {
-            var res = compareJson(o.value, s.value, "", { problems: [], strings: 0, translated: 0 });
+            var res = compareJson(o.value, s.value, "", { problems: [], strings: 0, translated: 0, sameKeys: o.extra });
             o.extra.forEach(function (key) {
                 if (!same(o.value[key], s.value && s.value[key])) {
                     res.problems.push("." + key + " changed, must stay as it is");
