@@ -157,7 +157,7 @@
         var kind = parts[0], label = parts[1];
         var attr = el.getAttribute("data-gdn-attr"), sel = el.getAttribute("data-gdn-sel");
         var needs = (el.getAttribute("data-gdn-needs") || "").split(" ");
-        var servedEl = ctx.served[i], debugEl = ctx.debug[i];
+        var servedEl = ctx.served[i], debugEl = ctx.debug[el.getAttribute("data-gdn")];
         var target = sel ? el.querySelector(sel) : el;
         var o, s, debugHtml, want, translatedKey, found;
 
@@ -259,6 +259,13 @@
         return doc.querySelectorAll("[data-gdn]");
     }
 
+    /* By label: debug mode puts excluded and hidden elements into comments, so positions differ from the normal page */
+    function checksByLabel(doc) {
+        var found = {};
+        Array.prototype.forEach.call(checks(doc), function (el) { found[el.getAttribute("data-gdn")] = el; });
+        return found;
+    }
+
     /* The project-wide state every other test depends on, read from a page in debug mode */
     function preflight(served) {
         return Promise.all([get(served + DIR + "markers.html?smartling_editMode=3"), get(served + DIR + "markers.html")])
@@ -304,7 +311,7 @@
             var servedDoc = parse(r[1].text);
             var ctx = {
                 lang: (servedDoc.documentElement.getAttribute("lang") || "").slice(0, 2),
-                served: checks(servedDoc), debug: checks(parse(r[2].text)),
+                served: checks(servedDoc), debug: checksByLabel(parse(r[2].text)),
                 norewrite: state.norewrite, translatedKey: state.translatedKey,
                 servedHost: options.servedHost || new URL(served || root.location.href).host,
                 rulesInstalled: options.rules === undefined ? RULES_INSTALLED : options.rules
@@ -337,7 +344,8 @@
                 var want = r[0].text.split(KEY).join(state.translatedKey);
                 var norm = function (s) {       // different spellings of the same XML
                     return s.replace(/\s+/g, "").replace("<empty></empty>", "<empty/>").replace(/&#60;/g, "&lt;")
-                        .replace(/&#38;/g, "&amp;");
+                        .replace(/&#38;/g, "&amp;")
+                        .replace(/lang="[\w-]+-x-mtfrom-\w+"/g, "");      // marks a machine translation
                 };
                 return norm(r[1].text) === norm(want) ? row("PASS", "XML file", "translated, markup kept")
                     : row("FAIL", "XML file", "differs from the expected text", want, r[1].text);
