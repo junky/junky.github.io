@@ -4,11 +4,11 @@ slJsTest("04-translate-html", function (t) {
     /* <sl:translate_html> */
     var menu = "<b>Home</b> | <i>Dates</i>";
     var link = '<a href="/swaps.html" class="nav-link">Swaps</a>';
-    var list = "<ul><li>DCS Test</li><li>MD Upload</li></ul>";
+    var list = "<ul><li>Swaps</li><li>MD Upload</li></ul>";
     /* </sl:translate_html> */
 
     // <sl:translate_html>
-    var line = "<span title=\"tooltip\">String Length</span>";
+    var line = "<span title=\"tooltip\">Swaps</span>";
     // </sl:translate_html>
 
     var unmarked = "<b>Home</b>";

@@ -39,7 +39,7 @@ var served = /^https?:\/\//.test(host) ? host : "https://" + host;
 /* fetch() decodes bodies and hides redirects, so these go through http(s) directly */
 function raw(path, headers) {
     return new Promise(function (resolve, reject) {
-        (served.indexOf("https:") === 0 ? https : http).get(served + path, { headers: headers || {} }, function (r) {
+        (served.indexOf("https:") === 0 ? https : http).get(served + path, { headers: headers || {}, signal: AbortSignal.timeout(30000) }, function (r) {
             var chunks = [];
             r.on("data", function (c) { chunks.push(c); });
             r.on("end", function () { resolve({ status: r.statusCode, headers: r.headers, body: Buffer.concat(chunks) }); });
@@ -53,7 +53,7 @@ function encoding(name, decode) {
     return Promise.all([raw(path), raw(path, { "Accept-Encoding": name })]).then(function (r) {
         var label = name + " compression", got = r[1].headers["content-encoding"];
         if (!got && name === "br") {
-            return T.row("PASS", label, "not offered by this host, the page came uncompressed");
+            return T.row("BLOCKED", label, "not offered by this host");
         }
         if (got !== name) {
             return T.row("FAIL", label, "Content-Encoding is " + got);
@@ -67,8 +67,8 @@ options.extra = function () {
     return Promise.all([
         encoding("gzip", zlib.gunzipSync),
         encoding("br", zlib.brotliDecompressSync),
-        raw("/gdn-tests").then(function (r) {
-            var want = served + "/gdn-tests/";
+        raw("/url-translation").then(function (r) {
+            var want = served + "/url-translation/";
             return r.status === 301 && r.headers.location === want ? T.row("PASS", "redirect", "stays on the localized host")
                 : T.row("FAIL", "redirect", "HTTP " + r.status, want, r.headers.location);
         })

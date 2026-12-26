@@ -16,6 +16,7 @@
     var ORIGIN = "https://" + ORIGIN_HOST;
     var DIR = "/gdn-tests/";
     var KEY = ["Swa", "ps"].join("");                           // published in the project, must always be translated
+    var TIMEOUT = 30000;
     var MARK = "STRING TRANSLATE BEGIN";
 
     /* Set to true once the rules from README.md are installed: their checks then fail instead of being blocked */
@@ -44,6 +45,17 @@
         }).join(" ");
     }
 
+    /* The origin text with the published string translated */
+    function translateKey(s, translatedKey) {
+        return s.split(KEY).join(translatedKey);
+    }
+
+    /* Signs of a damaged text: entities escaped twice, broken UTF-8 */
+    function damage(s) {
+        var m = /&(amp|lt|gt|quot|euro|#\d+|#x[0-9a-f]+);|\ufffd|[\u00c3\u00d0\u00d1][\u0080-\u00bf]/i.exec(s);
+        return m ? "damaged text: " + m[0] : null;
+    }
+
     function read(el, attr) {
         return !el ? undefined : squash(attr ? el.getAttribute(attr) : el.textContent);
     }
@@ -57,6 +69,9 @@
         if (typeof o === "string" && typeof s === "string") {
             if (o !== s) {
                 res.translated.push(path);
+                if (s !== translateKey(o, res.translatedKey)) {
+                    res.problems.push(path + " is " + JSON.stringify(s));
+                }
             }
         } else if (o === null || typeof o !== "object") {
             if (o !== s) {
@@ -72,7 +87,7 @@
         return res;
     }
 
-    function checkJson(label, originText, servedText, expected) {
+    function checkJson(label, originText, servedText, expected, translatedKey) {
         var o, s, res;
         try {
             o = JSON.parse(originText);
@@ -80,7 +95,7 @@
         } catch (e) {
             return row("FAIL", label, "not valid JSON: " + e.message, originText, servedText);
         }
-        res = compareJson(o, s, "", { problems: [], translated: [] });
+        res = compareJson(o, s, "", { problems: [], translated: [], translatedKey: translatedKey });
         if (res.problems.length === 0 && res.translated.join() !== expected.join()) {
             res.problems.push("translated: " + (res.translated.join(", ") || "nothing") + "; expected: " + expected.join(", "));
         }
@@ -96,7 +111,7 @@
         });
     }
 
-    function checkInlineJs(label, originText, servedText) {
+    function checkInlineJs(label, originText, servedText, translatedKey) {
         var o, s;
         try {
             o = new Function(originText + ";return gdnInline;")();
@@ -104,21 +119,31 @@
         } catch (e) {
             return row("FAIL", label, "the script is broken: " + e.message, originText, servedText);
         }
-        if (s.title === o.title) {
-            return row("FAIL", label, "marked string is not translated", o.title, s.title);
+        if (s.title !== translatedKey) {
+            return row("FAIL", label, "marked string is not translated right", o.title, s.title);
         }
         return s.code === o.code && String(s.re) === String(o.re) && s.tpl === o.tpl
             ? row("PASS", label, "only the marked string is translated")
             : row("FAIL", label, "code outside the markers changed", originText, servedText);
     }
 
-    /* What a published string must look like: changed, not empty, and extracted */
-    function checkTranslated(label, o, s, debugHtml, strict) {
+    /* want is the start of the expected translation, or null if it is not known (new strings may get any translation).
+     * keep lists what any translation must contain. */
+    function checkTranslated(label, o, s, debugHtml, strict, want, keep) {
+        var lost;
         if (s === undefined || s === null || s === "") {
             return row("FAIL", label, "missing or empty", o, s);
         }
+        if (damage(s)) {
+            return row("FAIL", label, damage(s), o, s);
+        }
+        lost = keep.filter(function (part) { return s.indexOf(part) === -1; });
+        if (lost.length) {
+            return row("FAIL", label, "lost in the served text: " + lost.join(" "), o, s);
+        }
         if (s !== o) {
-            return row("PASS", label, "translated", o, s);
+            return want && s.indexOf(want) !== 0 ? row("FAIL", label, "expected " + want, o, s)
+                : row("PASS", label, "translated", o, s);
         }
         if (debugHtml.indexOf(MARK) === -1) {
             return row("FAIL", label, "not extracted by the parser", o, s);
@@ -160,7 +185,9 @@
             if (found && !servedEl.querySelector(found)) {
                 return row("FAIL", label, found + " is lost", el.innerHTML, servedEl.innerHTML);
             }
-            return checkTranslated(label, o, s, debugHtml, kind === "tr");
+            want = o === KEY ? ctx.translatedKey : ctx.lang === "uk" ? el.getAttribute("data-gdn-uk") : null;
+            return checkTranslated(label, o, s, debugHtml, kind === "tr", want,
+                                   (el.getAttribute("data-gdn-keep") || "").split(" ").filter(Boolean));
         }
         if (kind === "same") {
             if (!attr) {
@@ -173,8 +200,9 @@
             if (tagNames(el) !== tagNames(servedEl)) {
                 return row("FAIL", label, "tags changed", el.innerHTML, servedEl.innerHTML);
             }
-            return s.indexOf(KEY) !== -1 ? row("FAIL", label, "a published string is not translated", o, s)
-                : row("PASS", label, "translated, tags kept", o, s);
+            want = translateKey(o, ctx.translatedKey);
+            return s === want ? row("PASS", label, "translated, tags kept", o, s)
+                : row("FAIL", label, "expected " + want, o, s);
         }
         if (kind === "variant") {
             found = hashes(debugHtml);
@@ -209,16 +237,18 @@
                 : row("FAIL", label, bad.length + " wrong rows, first: " + bad.slice(0, 5).join(" "), a.length, b.length);
         }
         if (kind === "json") {
-            return checkJson(label, el.textContent, servedEl.textContent, inlineJsonPaths(el.textContent));
+            return checkJson(label, el.textContent, servedEl.textContent, inlineJsonPaths(el.textContent), ctx.translatedKey);
         }
         if (kind === "js") {
-            return checkInlineJs(label, el.textContent, servedEl.textContent);
+            return checkInlineJs(label, el.textContent, servedEl.textContent, ctx.translatedKey);
         }
         return row("FAIL", label, "unknown kind " + kind);
     }
 
+    /* Without cookies: a debug mode request sets a cookie that would turn debug mode on for all later requests, and for
+     * other localized sites of the visitor */
     function get(url, options) {
-        return fetch(url, Object.assign({ cache: "no-store" }, options)).then(function (r) {
+        return fetch(url, Object.assign({ cache: "no-store", credentials: "omit", signal: AbortSignal.timeout(TIMEOUT) }, options)).then(function (r) {
             return r.arrayBuffer().then(function (body) {
                 return { status: r.status, url: r.url, headers: r.headers, body: body, text: new TextDecoder().decode(body) };
             });
@@ -271,8 +301,10 @@
             if (bad) {
                 return [row("FAIL", "fetch", "HTTP " + bad.status + " for " + bad.url)];
             }
+            var servedDoc = parse(r[1].text);
             var ctx = {
-                served: checks(parse(r[1].text)), debug: checks(parse(r[2].text)),
+                lang: (servedDoc.documentElement.getAttribute("lang") || "").slice(0, 2),
+                served: checks(servedDoc), debug: checks(parse(r[2].text)),
                 norewrite: state.norewrite, translatedKey: state.translatedKey,
                 servedHost: options.servedHost || new URL(served || root.location.href).host,
                 rulesInstalled: options.rules === undefined ? RULES_INSTALLED : options.rules
@@ -293,7 +325,7 @@
         return Promise.all([
             pair("content.json").then(function (r) {
                 return checkJson("JSON file: only the keys in sl_translate", r[0].text, r[1].text,
-                                 ["title", "html", "items.0", "items.1", "nested.title"]);
+                                 ["title", "html", "items.0", "items.1", "nested.title"], state.translatedKey);
             }),
             pair("image.png").then(function (r) {
                 var a = new Uint8Array(r[0].body), b = new Uint8Array(r[1].body);

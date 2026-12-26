@@ -53,4 +53,5 @@ Add an element with `data-gdn="kind|label"`:
 | `is` | equals `data-gdn-value`; `@Swaps` is its translation |
 | `variant` | its two strings have different hashes |
 
-`data-gdn-attr` checks an attribute instead of the text, `data-gdn-needs` lists `rules` and `rewrite`.
+`data-gdn-uk` is the start of the expected Ukrainian translation, `data-gdn-keep` lists what any translation must
+contain, `data-gdn-attr` checks an attribute instead of the text, `data-gdn-needs` lists `rules` and `rewrite`.

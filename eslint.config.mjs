@@ -41,6 +41,7 @@ export default [
       globals: {
         fetch: "readonly",
         TextDecoder: "readonly",
+        AbortSignal: "readonly",
         URL: "readonly"
       }
     }
@@ -54,6 +55,7 @@ export default [
         module: "writable",
         process: "readonly",
         Buffer: "readonly",
+        AbortSignal: "readonly",
         __dirname: "readonly",
         console: "readonly"
       }

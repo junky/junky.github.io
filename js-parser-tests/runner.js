@@ -116,9 +116,19 @@
         return md.replace(/[^#*_`[\]()>\n-]/g, "");
     }
 
-    function translatedNote(o, s) {
-        return s !== o ? ["PASS", "translated"] : o === PUBLISHED ? ["FAIL", "published string is not translated"]
-            : ["WARN", "not translated"];
+    /* The separately translated strings of a value */
+    function pieces(value, kind, delim) {
+        return kind === "parts" ? value.split(delim)
+            : kind === "html" ? value.split(/<[^>]*>/)
+            : kind === "md" ? value.split("\n").map(function (line) { return line.replace(/^(#+|-) /, ""); })
+            : [value];
+    }
+
+    function translatedNote(o, s, kind, delim) {
+        if (pieces(s, kind, delim).indexOf(PUBLISHED) !== -1) {
+            return ["FAIL", "published string is not translated"];
+        }
+        return s !== o ? ["PASS", "translated"] : ["WARN", "not translated"];
     }
 
     function compareEntry(o, s) {
@@ -132,18 +142,18 @@
         } else if (o.kind === "gone") {
             r = s.value === undefined ? ["PASS", "cut out"] : ["FAIL", "hidden code is still there"];
         } else if (o.kind === "tr") {
-            r = typeof s.value === "string" && s.value.length > 0 ? translatedNote(o.value, s.value)
+            r = typeof s.value === "string" && s.value.length > 0 ? translatedNote(o.value, s.value, o.kind, o.extra)
                 : ["FAIL", "not a non-empty string"];
         } else if (o.kind === "parts") {
             r = typeof s.value === "string" && s.value.split(o.extra).length === o.value.split(o.extra).length
-                ? translatedNote(o.value, s.value) : ["FAIL", "number of " + JSON.stringify(o.extra) + " parts changed"];
+                ? translatedNote(o.value, s.value, o.kind, o.extra) : ["FAIL", "number of " + JSON.stringify(o.extra) + " parts changed"];
         } else if (o.kind === "html") {
-            r = typeof s.value === "string" && tags(s.value) === tags(o.value) ? translatedNote(o.value, s.value)
+            r = typeof s.value === "string" && tags(s.value) === tags(o.value) ? translatedNote(o.value, s.value, o.kind, o.extra)
                 : ["FAIL", "HTML tags changed"];
         } else if (o.kind === "md") {
             r = typeof s.value !== "string" ? ["FAIL", "not a string"]
                 : mdSkeleton(s.value) !== mdSkeleton(o.value) ? ["WARN", "Markdown syntax changed"]
-                : translatedNote(o.value, s.value);
+                : translatedNote(o.value, s.value, o.kind, o.extra);
         } else if (o.kind === "json") {
             var res = compareJson(o.value, s.value, "", { problems: [], strings: 0, translated: 0, sameKeys: o.extra });
             o.extra.forEach(function (key) {
