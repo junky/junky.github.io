@@ -1,0 +1,10 @@
+{
+    "sl_translate": "title, html, items",
+    "title": "Swaps",
+    "html": "<p class=\"a\">Swaps</p>",
+    "items": ["Swaps", "Swaps"],
+    "code": "Swaps",
+    "nested": {"title": "Swaps", "code": "Swaps"},
+    "escaped": "tab\t \"quote\" \\ \u20ac 🚀",
+    "count": 3, "price": 10.50, "on": true, "none": null, "empty": "", "list": []
+}

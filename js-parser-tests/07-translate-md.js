@@ -2,9 +2,9 @@
  * Markdown syntax is kept. */
 slJsTest("07-translate-md", function (t) {
     /* <sl:translate_md> */
-    var heading = "# Home";
+    var heading = "# Swaps";
     var emphasis = "**Dates** and _Swaps_";
-    var list = "- DCS Test\n- MD Upload\n";
+    var list = "- Swaps\n- MD Upload\n";
     var link = "[Vue Attributes](/vue-attributes.html)";
     /* </sl:translate_md> */
 

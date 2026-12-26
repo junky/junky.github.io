@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Swaps</title></head>
+<body>
+<p data-gdn="tr|control: a plain string is translated">Swaps</p>
+
+<div class="notranslate" data-gdn="same|class notranslate"><p>Swaps</p></div>
+<div class="SL_opaque" data-gdn="same|class SL_opaque"><p title="Swaps">Swaps</p></div>
+<div data-gdn="same|comment SL:start:notranslate"><!-- SL:start:notranslate --><p>Swaps</p><!-- SL:end:notranslate --></div>
+<img src="image.png" alt="Swaps" class="notranslate_alt" data-gdn="same|class notranslate_alt" data-gdn-attr="alt">
+<p title="Swaps" class="notranslate_title" data-gdn="same|class notranslate_title" data-gdn-attr="title">42</p>
+
+<div data-gdn="gone|class SL_hide" data-gdn-sel=".SL_hide"><p class="SL_hide">hidden by class</p></div>
+<div data-gdn="gone|comment SL:start:hide" data-gdn-sel="#hidden-by-comment"><!-- SL:start:hide --><p id="hidden-by-comment">hidden by comment</p><!-- SL:end:hide --></div>
+
+<div data-gdn="split|class SL_split makes an inline tag a string of its own">Swaps <span class="SL_split">Swaps</span></div>
+
+<div class="sl_swap" id="swap-content" data-gdn-uk="Реве та стогне Дніпр широкий" data-gdn="tr|swap (same content as /swaps.html)">
+    Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus lacinia odio vitae vestibulum vestibulum. Cras vehicula, mi eget laoreet venenatis, sem magna tristique ligula, vitae congue leo eros eget arcu. Proin quis consequat nulla. Donec accumsan interdum nisi, sit amet porttitor odio convallis eu.
+  </div>
+<p data-gdn="tr|control: translation goes on after the markers">Swaps</p>
+</body>
+</html>

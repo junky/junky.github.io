@@ -7,7 +7,9 @@
     "build": "eleventy",
     "serve": "eleventy --serve",
     "start": "eleventy --serve",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "test:gdn": "node scripts/check-gdn-tests.js",
+    "test:js-parser": "node scripts/check-js-parser-tests.js"
   },
   "repository": {
     "type": "git",
@@ -24,6 +26,7 @@
   "devDependencies": {
     "@11ty/eleventy": "^3.1.5",
     "eslint": "^10.2.0",
-    "html-validate": "^11.25.0"
+    "html-validate": "^11.25.0",
+    "linkedom": "^0.18.15"
   }
 }

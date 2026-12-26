@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Swaps</title>
+<link rel="canonical" href="https://junky.github.io/gdn-tests/links.html" data-gdn="link|canonical" data-gdn-attr="href">
+</head>
+<body>
+<p><a href="https://junky.github.io/swaps.html" data-gdn="link|absolute link" data-gdn-attr="href">1</a></p>
+<p><a href="//junky.github.io/swaps.html" data-gdn="link|link without a scheme" data-gdn-attr="href">2</a></p>
+<p><a href="https://junky.github.io/swaps.html?a=1&amp;b=2#top" data-gdn="link|query and fragment" data-gdn-attr="href">3</a></p>
+<form action="https://junky.github.io/swaps.html" data-gdn="link|form action" data-gdn-attr="action"></form>
+<script type="application/json" data-gdn="link|link in inline JSON">{"url": "https://junky.github.io/swaps.html"}</script>
+
+<p><a href="/swaps.html" data-gdn="same|relative link" data-gdn-attr="href">4</a></p>
+<p><a href="https://example.com/junky" data-gdn="same|link to another site" data-gdn-attr="href">5</a></p>
+<p><a href="mailto:test@example.com" data-gdn="same|mailto link" data-gdn-attr="href">6</a></p>
+<p><a class="SL_norewrite" href="https://junky.github.io/swaps.html" data-gdn="same|class SL_norewrite" data-gdn-attr="href">7</a></p>
+<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" data-gdn="same|data: image" data-gdn-attr="src">
+</body>
+</html>

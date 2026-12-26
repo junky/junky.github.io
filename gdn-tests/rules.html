@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Swaps</title></head>
+<body>
+<!-- Needs the GDN rules listed in gdn-tests/README.md -->
+<p data-gdn="is|pre-rewrite, then translation of its result" data-gdn-needs="rules rewrite" data-gdn-value="@Swaps">gdn-test-pre-source</p>
+<p data-gdn="is|rewrite after translation" data-gdn-needs="rules rewrite" data-gdn-value="gdn-test-post-result">gdn-test-post-source</p>
+<p class="notranslate" data-gdn="is|regex rewrite with a group" data-gdn-needs="rules rewrite" data-gdn-value="gdn-test-42-regex">gdn-test-regex-42</p>
+<div data-gdn="gone|cut rule" data-gdn-needs="rules" data-gdn-sel=".gdn-test-cut"><p class="gdn-test-cut">cut by a rule</p></div>
+<p class="gdn-test-notranslate" data-gdn="same|notranslate rule" data-gdn-needs="rules">Swaps</p>
+<div gdn-test-attr="Swaps" data-gdn="tr|include attribute rule" data-gdn-needs="rules" data-gdn-attr="gdn-test-attr"></div>
+<div data-gdn="variant|variant rule" data-gdn-needs="rules"><p>Swaps</p><p class="gdn-test-variant">Swaps</p></div>
+</body>
+</html>
