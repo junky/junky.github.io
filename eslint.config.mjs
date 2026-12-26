@@ -36,6 +36,16 @@ export default [
     }
   },
   {
+    files: ["gdn-tests/**/*.js"],
+    languageOptions: {
+      globals: {
+        fetch: "readonly",
+        TextDecoder: "readonly",
+        URL: "readonly"
+      }
+    }
+  },
+  {
     files: ["scripts/**/*.js"],
     languageOptions: {
       sourceType: "commonjs",
@@ -43,6 +53,7 @@ export default [
         require: "readonly",
         module: "writable",
         process: "readonly",
+        Buffer: "readonly",
         __dirname: "readonly",
         console: "readonly"
       }

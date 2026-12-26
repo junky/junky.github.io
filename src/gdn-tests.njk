@@ -1,0 +1,26 @@
+---
+title: junky.github.io - GDN Proxy Tests
+layout: base.njk
+navType: main
+bodyPaddingTop: 75px
+permalink: /gdn-tests.html
+footerScripts: |
+  <script src="/gdn-tests/runner.js"></script>
+  <script src="/gdn-tests/page.js"></script>
+---
+<div class="container notranslate">
+  <h1 class="h3">GDN Proxy Tests</h1>
+  <p>
+    Run after every deployment. Each test file is loaded from the original site and through the proxy, and compared.
+    FAIL: broken. WARN: the string is extracted but has no translation yet. BLOCKED: a project rule turns the feature
+    off, or the rule it needs is not installed.
+  </p>
+  <p>
+    <button type="button" class="btn btn-primary btn-sm" id="gdn-tests-run">Run again</button>
+    <strong id="gdn-tests-total" class="ms-2"></strong>
+  </p>
+  <div id="gdn-tests-results"></div>
+  <p>Other test pages: <a href="/js-parser-tests.html">JS parser</a>, <a href="/dates.html">dates</a>,
+    <a href="/mt.html">machine translation</a>, <a href="/markdown.html">Markdown</a>, <a href="/dcs-test.html">DCS</a>,
+    <a href="/url-translation/index.html">URL translation</a>.</p>
+</div><!-- /.container -->
